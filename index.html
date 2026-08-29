@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Type Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .type-selector {
+            margin-bottom: 20px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select:hover {
+            border-color: #764ba2;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .stats-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .stat-group {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-group h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        .stat-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .type-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .multiplier {
+            background: rgba(255,255,255,0.3);
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        .empty-state {
+            color: #999;
+            font-style: italic;
+            padding: 10px;
+        }
+
+        /* Cores dos tipos */
+        .type-normal { background: #A8A878; }
+        .type-fire { background: #F08030; }
+        .type-water { background: #6890F0; }
+        .type-electric { background: #F8D030; color: #333 !important; }
+        .type-grass { background: #78C850; }
+        .type-ice { background: #98D8D8; }
+        .type-fighting { background: #C03028; }
+        .type-poison { background: #A040A0; }
+        .type-ground { background: #E0C068; color: #333 !important; }
+        .type-flying { background: #A890F0; }
+        .type-psychic { background: #F85888; }
+        .type-bug { background: #A8B820; }
+        .type-rock { background: #B8A038; }
+        .type-ghost { background: #705898; }
+        .type-dragon { background: #7038F8; }
+        .type-dark { background: #705848; }
+        .type-steel { background: #B8B8D0; }
+        .type-fairy { background: #EE99AC; }
+
+        /* Team Builder */
+        .team-builder {
+            grid-column: 1 / -1;
+        }
+
+        .pokemon-input {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .pokemon-input {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        button.remove-btn {
+            background: #dc3545;
+            padding: 8px 16px;
+        }
+
+        button.remove-btn:hover {
+            background: #c82333;
+        }
+
+        .team-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .team-member {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .team-member-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .team-member-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+            min-width: 150px;
+        }
+
+        .team-analysis {
+            margin-top: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .weakness-item, .coverage-item {
+            background: #f8f9fa;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .recommendation {
+            background: #d4edda;
+            border-left-color: #28a745;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .recommendation h4 {
+            color: #155724;
+            margin-bottom: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab:hover {
+            color: #764ba2;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .counter-analysis {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .counter-analysis h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Pokémon Type Analyzer</h1>
+        <p class="subtitle">Analise tipos, monte seu time e receba recomendações estratégicas!</p>
+
+        <div class="main-grid">
+            <!-- Análise de Tipo Individual -->
+            <div class="section">
+                <h2>🔍 Análise de Tipo</h2>
+                <div class="type-selector">
+                    <select id="typeSelect" onchange="analyzeType()">
+                        <option value="">Selecione um tipo</option>
+                        <option value="normal">Normal</option>
+                        <option value="fire">Fire (Fogo)</option>
+                        <option value="water">Water (Água)</option>
+                        <option value="electric">Electric (Elétrico)</option>
+                        <option value="grass">Grass (Planta)</option>
+                        <option value="ice">Ice (Gelo)</option>
+                        <option value="fighting">Fighting (Lutador)</option>
+                        <option value="poison">Poison (Venenoso)</option>
+                        <option value="ground">Ground (Terra)</option>
+                        <option value="flying">Flying (Voador)</option>
+                        <option value="psychic">Psychic (Psíquico)</option>
+                        <option value="bug">Bug (Inseto)</option>
+                        <option value="rock">Rock (Pedra)</option>
+                        <option value="ghost">Ghost (Fantasma)</option>
+                        <option value="dragon">Dragon (Dragão)</option>
+                        <option value="dark">Dark (Sombrio)</option>
+                        <option value="steel">Steel (Aço)</option>
+                        <option value="fairy">Fairy (Fada)</option>
+                    </select>
+                </div>
+                <div id="typeStats" class="stats-container"></div>
+            </div>
+
+            <!-- Análise Contra Tipo Específico -->
+            <div class="section">
+                <h2>⚔️ Analisar Contra Oponente</h2>
+                <div class="type-selector">
+                    <select id="opponentSelect" onchange="analyzeMatchup()">
+                        <option value="">Selecione o tipo do oponente</option>
+                        <option value="normal">Normal</option>
+                        <option value="fire">Fire (Fogo)</option>
+                        <option value="water">Water (Água)</option>
+                        <option value="electric">Electric (Elétrico)</option>
+                        <option value="grass">Grass (Planta)</option>
+                        <option value="ice">Ice (Gelo)</option>
+                        <option value="fighting">Fighting (Lutador)</option>
+                        <option value="poison">Poison (Venenoso)</option>
+                        <option value="ground">Ground (Terra)</option>
+                        <option value="flying">Flying (Voador)</option>
+                        <option value="psychic">Psychic (Psíquico)</option>
+                        <option value="bug">Bug (Inseto)</option>
+                        <option value="rock">Rock (Pedra)</option>
+                        <option value="ghost">Ghost (Fantasma)</option>
+                        <option value="dragon">Dragon (Dragão)</option>
+                        <option value="dark">Dark (Sombrio)</option>
+                        <option value="steel">Steel (Aço)</option>
+                        <option value="fairy">Fairy (Fada)</option>
+                    </select>
+                </div>
+                <div id="matchupAnalysis"></div>
+            </div>
+        </div>
+
+        <!-- Team Builder -->
+        <div class="section team-builder">
+            <h2>👥 Construtor de Time</h2>
+            
+            <div class="pokemon-input">
+                <input type="text" id="pokemonName" placeholder="Nome do Pokémon (ex: Pikachu)">
+                <select id="type1">
+                    <option value="">Tipo 1</option>
+                    <option value="normal">Normal</option>
+                    <option value="fire">Fire</option>
+                    <option value="water">Water</option>
+                    <option value="electric">Electric</option>
+                    <option value="grass">Grass</option>
+                    <option value="ice">Ice</option>
+                    <option value="fighting">Fighting</option>
+                    <option value="poison">Poison</option>
+                    <option value="ground">Ground</option>
+                    <option value="flying">Flying</option>
+                    <option value="psychic">Psychic</option>
+                    <option value="bug">Bug</option>
+                    <option value="rock">Rock</option>
+                    <option value="ghost">Ghost</option>
+                    <option value="dragon">Dragon</option>
+                    <option value="dark">Dark</option>
+                    <option value="steel">Steel</option>
+                    <option value="fairy">Fairy</option>
+                </select>
+                <select id="type2">
+                    <option value="">Tipo 2 (Opcional)</option>
+                    <option value="normal">Normal</option>
+                    <option value="fire">Fire</option>
+                    <option value="water">Water</option>
+                    <option value="electric">Electric</option>
+                    <option value="grass">Grass</option>
+                    <option value="ice">Ice</option>
+                    <option value="fighting">Fighting</option>
+                    <option value="poison">Poison</option>
+                    <option value="ground">Ground</option>
+                    <option value="flying">Flying</option>
+                    <option value="psychic">Psychic</option>
+                    <option value="bug">Bug</option>
+                    <option value="rock">Rock</option>
+                    <option value="ghost">Ghost</option>
+                    <option value="dragon">Dragon</option>
+                    <option value="dark">Dark</option>
+                    <option value="steel">Steel</option>
+                    <option value="fairy">Fairy</option>
+                </select>
+                <button onclick="addToTeam()">➕ Adicionar</button>
+            </div>
+
+            <div id="teamList" class="team-list"></div>
+
+            <div class="team-analysis" id="teamAnalysis" style="display: none;">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('weaknesses')">🛡️ Fraquezas do Time</button>
+                    <button class="tab" onclick="switchTab('coverage')">⚔️ Cobertura de Ataque</button>
+                    <button class="tab" onclick="switchTab('counter')">🎯 Contador para Oponente</button>
+                </div>
+
+                <div id="weaknesses-tab" class="tab-content active"></div>
+                <div id="coverage-tab" class="tab-content"></div>
+                <div id="counter-tab" class="tab-content">
+                    <div class="type-selector" style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 10px; font-weight: bold;">Selecione o tipo do oponente:</label>
+                        <select id="counterOpponentSelect" onchange="analyzeCounter()">
+                            <option value="">Escolha um tipo</option>
+                            <option value="normal">Normal</option>
+                            <option value="fire">Fire</option>
+                            <option value="water">Water</option>
+                            <option value="electric">Electric</option>
+                            <option value="grass">Grass</option>
+                            <option value="ice">Ice</option>
+                            <option value="fighting">Fighting</option>
+                            <option value="poison">Poison</option>
+                            <option value="ground">Ground</option>
+                            <option value="flying">Flying</option>
+                            <option value="psychic">Psychic</option>
+                            <option value="bug">Bug</option>
+                            <option value="rock">Rock</option>
+                            <option value="ghost">Ghost</option>
+                            <option value="dragon">Dragon</option>
+                            <option value="dark">Dark</option>
+                            <option value="steel">Steel</option>
+                            <option value="fairy">Fairy</option>
+                        </select>
+                    </div>
+                    <div id="counterResults"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tabela de efetividade de tipos (atacante -> defensor)
+        const typeChart = {
+            normal: { rock: 0.5, ghost: 0, steel: 0.5 },
+            fire: { fire: 0.5, water: 0.5, grass: 2, ice: 2, bug: 2, rock: 0.5, dragon: 0.5, steel: 2 },
+            water: { fire: 2, water: 0.5, grass: 0.5, ground: 2, rock: 2, dragon: 0.5 },
+            electric: { water: 2, electric: 0.5, grass: 0.5, ground: 0, flying: 2, dragon: 0.5 },
+            grass: { fire: 0.5, water: 2, grass: 0.5, poison: 0.5, ground: 2, flying: 0.5, bug: 0.5, rock: 2, dragon: 0.5, steel: 0.5 },
+            ice: { fire: 0.5, water: 0.5, grass: 2, ice: 0.5, ground: 2, flying: 2, dragon: 2, steel: 0.5 },
+            fighting: { normal: 2, ice: 2, poison: 0.5, flying: 0.5, psychic: 0.5, bug: 0.5, rock: 2, ghost: 0, dark: 2, steel: 2, fairy: 0.5 },
+            poison: { grass: 2, poison: 0.5, ground: 0.5, rock: 0.5, ghost: 0.5, steel: 0, fairy: 2 },
+            ground: { fire: 2, electric: 2, grass: 0.5, poison: 2, flying: 0, bug: 0.5, rock: 2, steel: 2 },
+            flying: { electric: 0.5, grass: 2, fighting: 2, bug: 2, rock: 0.5, steel: 0.5 },
+            psychic: { fighting: 2, poison: 2, psychic: 0.5, dark: 0, steel: 0.5 },
+            bug: { fire: 0.5, grass: 2, fighting: 0.5, poison: 0.5, flying: 0.5, psychic: 2, ghost: 0.5, dark: 2, steel: 0.5, fairy: 0.5 },
+            rock: { fire: 2, ice: 2, fighting: 0.5, ground: 0.5, flying: 2, bug: 2, steel: 0.5 },
+            ghost: { normal: 0, psychic: 2, ghost: 2, dark: 0.5 },
+            dragon: { dragon: 2, steel: 0.5, fairy: 0 },
+            dark: { fighting: 0.5, psychic: 2, ghost: 2, dark: 0.5, fairy: 0.5 },
+            steel: { fire: 0.5, water: 0.5, electric: 0.5, ice: 2, rock: 2, steel: 0.5, fairy: 2 },
+            fairy: { fire: 0.5, fighting: 2, poison: 0.5, dragon: 2, dark: 2, steel: 0.5 }
+        };
+
+        // Tabela de defesa (que tipo é forte contra qual)
+        const defenseChart = {
+            normal: { fighting: 2, ghost: 0 },
+            fire: { fire: 0.5, water: 2, grass: 0.5, ice: 0.5, ground: 2, bug: 0.5, rock: 2, steel: 0.5, fairy: 0.5 },
+            water: { fire: 0.5, water: 0.5, electric: 2, grass: 2, ice: 0.5, steel: 0.5 },
+            electric: { electric: 0.5, ground: 2, flying: 0.5, steel: 0.5 },
+            grass: { fire: 2, water: 0.5, electric: 0.5, grass: 0.5, ice: 2, poison: 2, ground: 0.5, flying: 2, bug: 2 },
+            ice: { fire: 2, ice: 0.5, fighting: 2, rock: 2, steel: 2 },
+            fighting: { flying: 2, psychic: 2, bug: 0.5, rock: 0.5, dark: 0.5, fairy: 2 },
+            poison: { grass: 0.5, fighting: 0.5, poison: 0.5, ground: 2, psychic: 2, bug: 0.5, fairy: 0.5 },
+            ground: { water: 2, electric: 0, grass: 2, ice: 2, poison: 0.5, rock: 0.5 },
+            flying: { electric: 2, grass: 0.5, ice: 2, fighting: 0.5, ground: 0, bug: 0.5, rock: 2 },
+            psychic: { fighting: 0.5, psychic: 0.5, bug: 2, ghost: 2, dark: 2 },
+            bug: { fire: 2, grass: 0.5, fighting: 0.5, ground: 0.5, flying: 2, rock: 2 },
+            rock: { normal: 0.5, fire: 0.5, water: 2, grass: 2, fighting: 2, poison: 0.5, ground: 2, flying: 0.5, steel: 2 },
+            ghost: { normal: 0, fighting: 0, poison: 0.5, bug: 0.5, ghost: 2, dark: 2 },
+            dragon: { fire: 0.5, water: 0.5, electric: 0.5, grass: 0.5, ice: 2, dragon: 2, fairy: 2 },
+            dark: { fighting: 2, psychic: 0, bug: 2, ghost: 0.5, dark: 0.5, fairy: 2 },
+            steel: { normal: 0.5, fire: 2, grass: 0.5, ice: 0.5, fighting: 2, poison: 0, ground: 2, flying: 0.5, psychic: 0.5, bug: 0.5, rock: 0.5, dragon: 0.5, steel: 0.5, fairy: 0.5 },
+            fairy: { fighting: 0.5, poison: 2, bug: 0.5, dragon: 0, dark: 0.5, steel: 2 }
+        };
+
+        let team = [];
+
+        function getMultiplierText(mult) {
+            if (mult === 0) return '0x (Imune)';
+            if (mult === 0.5) return '½x';
+            if (mult === 2) return '2x';
+            if (mult === 4) return '4x';
+            return '1x';
+        }
+
+        function createTypeBadge(type, multiplier = null) {
+            const mult = multiplier !== null ? `<span class="multiplier">${getMultiplierText(multiplier)}</span>` : '';
+            return `<span class="type-badge type-${type}">${type.toUpperCase()} ${mult}</span>`;
+        }
+
+        function analyzeType() {
+            const type = document.getElementById('typeSelect').value;
+            const container = document.getElementById('typeStats');
+            
+            if (!type) {
+                container.innerHTML = '<p class="empty-state">Selecione um tipo para ver a análise</p>';
+                return;
+            }
+
+            // Analisar defesa (o que o tipo toma)
+            const weakTo = [];
+            const resistsTo = [];
+            const immuneTo = [];
+
+            for (let [attackType, matchups] of Object.entries(typeChart)) {
+                if (matchups[type] === 2) weakTo.push(attackType);
+                else if (matchups[type] === 0.5) resistsTo.push(attackType);
+                else if (matchups[type] === 0) immuneTo.push(attackType);
+            }
+
+            // Analisar ataque (contra o que é efetivo)
+            const superEffective = [];
+            const notVeryEffective = [];
+            const noEffect = [];
+
+            if (typeChart[type]) {
+                for (let [defType, mult] of Object.entries(typeChart[type])) {
+                    if (mult === 2) superEffective.push(defType);
+                    else if (mult === 0.5) notVeryEffective.push(defType);
+                    else if (mult === 0) noEffect.push(defType);
+                }
+            }
+
+            let html = '<div class="stat-group"><h3>🛡️ DEFESA - Dano Recebido</h3><div class="stat-list">';
+            
+            if (weakTo.length > 0) {
+                html += '<div style="width: 100%; margin-bottom: 10px;"><strong>Fraco contra (2x):</strong></div>';
+                weakTo.forEach(t => html += createTypeBadge(t, 2));
+            }
+            
+            if (resistsTo.length > 0) {
+                html += '<div style="width: 100%; margin: 10px 0;"><strong>Resiste a (½x):</strong></div>';
+                resistsTo.forEach(t => html += createTypeBadge(t, 0.5));
+            }
+            
+            if (immuneTo.length > 0) {
+                html += '<div style="width: 100%; margin: 10px 0;"><strong>Imune a (0x):</strong></div>';
+                immuneTo.forEach(t => html += createTypeBadge(t, 0));
+            }
+            
+            html += '</div></div>';
+
+            html += '<div class="stat-group"><h3>⚔️ ATAQUE - Dano Causado</h3><div class="stat-list">';
+            
+            if (superEffective.length > 0) {
+                html += '<div style="width: 100%; margin-bottom: 10px;"><strong>Super efetivo contra (2x):</strong></div>';
+                superEffective.forEach(t => html += createTypeBadge(t, 2));
+            }
+            
+            if (notVeryEffective.length > 0) {
+                html += '<div style="width: 100%; margin: 10px 0;"><strong>Pouco efetivo contra (½x):</strong></div>';
+                notVeryEffective.forEach(t => html += createTypeBadge(t, 0.5));
+            }
+            
+            if (noEffect.length > 0) {
+                html += '<div style="width: 100%; margin: 10px 0;"><strong>Não afeta (0x):</strong></div>';
+                noEffect.forEach(t => html += createTypeBadge(t, 0));
+            }
+
+            if (superEffective.length === 0 && notVeryEffective.length === 0 && noEffect.length === 0) {
+                html += '<p class="empty-state">Dano neutro contra todos os tipos</p>';
+            }
+            
+            html += '</div></div>';
+
+            container.innerHTML = html;
+        }
+
+        function analyzeMatchup() {
+            const opponent = document.getElementById('opponentSelect').value;
+            const container = document.getElementById('matchupAnalysis');
+            
+            if (!opponent) {
+                container.innerHTML = '<p class="empty-state">Selecione um tipo de oponente</p>';
+                return;
+            }
+
+            // Encontrar melhores tipos para usar contra o oponente
+            const bestCounters = [];
+            
+            for (let [attackType, matchups] of Object.entries(typeChart)) {
+                if (matchups[opponent] === 2) {
+                    // Verificar também como esse tipo se defende contra o oponente
+                    let defensiveMultiplier = 1;
+                    if (typeChart[opponent] && typeChart[opponent][attackType] !== undefined) {
+                        defensiveMultiplier = typeChart[opponent][attackType];
+                    }
+                    
+                    bestCounters.push({
+                        type: attackType,
+                        offensive: 2,
+                        defensive: defensiveMultiplier
+                    });
+                }
+            }
+
+            bestCounters.sort((a, b) => {
+                // Priorizar tipos que resistem ao oponente
+                if (a.defensive < b.defensive) return -1;
+                if (a.defensive > b.defensive) return 1;
+                return 0;
+            });
+
+            let html = `<div class="recommendation">
+                <h4>🎯 Melhores Tipos Contra ${opponent.toUpperCase()}</h4>`;
+            
+            if (bestCounters.length > 0) {
+                html += '<div class="stat-list" style="margin-top: 10px;">';
+                bestCounters.forEach(counter => {
+                    let badge = createTypeBadge(counter.type);
+                    let defense = counter.defensive === 0 ? ' (Imune ao oponente!)' :
+                                 counter.defensive === 0.5 ? ' (Resiste ao oponente)' :
+                                 counter.defensive === 2 ? ' (⚠️ Fraco ao oponente)' : '';
+                    html += `<div style="width: 100%; margin: 5px 0;">${badge} ${defense}</div>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<p>Nenhum tipo tem vantagem super efetiva. Use ataques neutros.</p>';
+            }
+
+            html += '</div>';
+
+            // Mostrar quais tipos o oponente é forte contra
+            const opponentStrengths = [];
+            if (typeChart[opponent]) {
+                for (let [defType, mult] of Object.entries(typeChart[opponent])) {
+                    if (mult === 2) opponentStrengths.push(defType);
+                }
+            }
+
+            if (opponentStrengths.length > 0) {
+                html += `<div class="weakness-item">
+                    <h4>⚠️ ${opponent.toUpperCase()} é forte contra:</h4>
+                    <div class="stat-list" style="margin-top: 10px;">`;
+                opponentStrengths.forEach(t => html += createTypeBadge(t));
+                html += '</div></div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        function addToTeam() {
+            const name = document.getElementById('pokemonName').value.trim();
+            const type1 = document.getElementById('type1').value;
+            const type2 = document.getElementById('type2').value;
+
+            if (!name || !type1) {
+                alert('Por favor, preencha o nome e pelo menos o Tipo 1');
+                return;
+            }
+
+            const pokemon = {
+                id: Date.now(),
+                name: name,
+                types: type2 ? [type1, type2] : [type1]
+            };
+
+            team.push(pokemon);
+            
+            // Limpar campos
+            document.getElementById('pokemonName').value = '';
+            document.getElementById('type1').value = '';
+            document.getElementById('type2').value = '';
+
+            updateTeamDisplay();
+            analyzeTeam();
+        }
+
+        function removeFromTeam(id) {
+            team = team.filter(p => p.id !== id);
+            updateTeamDisplay();
+            if (team.length > 0) {
+                analyzeTeam();
+            } else {
+                document.getElementById('teamAnalysis').style.display = 'none';
+            }
+        }
+
+        function updateTeamDisplay() {
+            const container = document.getElementById('teamList');
+            
+            if (team.length === 0) {
+                container.innerHTML = '<p class="empty-state">Seu time está vazio. Adicione Pokémon acima!</p>';
+                return;
+            }
+
+            let html = '';
+            team.forEach(pokemon => {
+                html += `<div class="team-member">
+                    <div class="team-member-info">
+                        <span class="team-member-name">${pokemon.name}</span>
+                        ${pokemon.types.map(t => createTypeBadge(t)).join(' ')}
+                    </div>
+                    <button class="remove-btn" onclick="removeFromTeam(${pokemon.id})">❌ Remover</button>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function calculateTypeDefense(types) {
+            const multipliers = {};
+            
+            // Inicializar todos os tipos com multiplicador 1
+            Object.keys(typeChart).forEach(type => {
+                multipliers[type] = 1;
+            });
+
+            // Calcular multiplicadores para cada tipo do Pokémon
+            types.forEach(defenderType => {
+                for (let [attackType, matchups] of Object.entries(typeChart)) {
+                    if (matchups[defenderType] !== undefined) {
+                        multipliers[attackType] *= matchups[defenderType];
+                    }
+                }
+            });
+
+            return multipliers;
+        }
+
+        function analyzeTeam() {
+            if (team.length === 0) return;
+
+            document.getElementById('teamAnalysis').style.display = 'block';
+            
+            // Analisar fraquezas do time
+            const teamWeaknesses = {};
+            const teamResistances = {};
+            const teamImmunities = {};
+
+            team.forEach(pokemon => {
+                const defenseMultipliers = calculateTypeDefense(pokemon.types);
+                
+                for (let [type, mult] of Object.entries(defenseMultipliers)) {
+                    if (mult >= 2) {
+                        if (!teamWeaknesses[type]) teamWeaknesses[type] = [];
+                        teamWeaknesses[type].push({ pokemon: pokemon.name, mult: mult });
+                    } else if (mult <= 0.5 && mult > 0) {
+                        if (!teamResistances[type]) teamResistances[type] = [];
+                        teamResistances[type].push({ pokemon: pokemon.name, mult: mult });
+                    } else if (mult === 0) {
+                        if (!teamImmunities[type]) teamImmunities[type] = [];
+                        teamImmunities[type].push(pokemon.name);
+                    }
+                }
+            });
+
+            // Renderizar fraquezas
+            let weaknessesHtml = '<h3>🛡️ Análise de Fraquezas</h3>';
+            
+            const sortedWeaknesses = Object.entries(teamWeaknesses).sort((a, b) => b[1].length - a[1].length);
+            
+            if (sortedWeaknesses.length > 0) {
+                sortedWeaknesses.forEach(([type, pokemons]) => {
+                    weaknessesHtml += `<div class="weakness-item">
+                        <strong>${createTypeBadge(type)}</strong>
+                        <div style="margin-top: 8px;">`;
+                    pokemons.forEach(p => {
+                        weaknessesHtml += `<div>• ${p.pokemon} toma ${getMultiplierText(p.mult)} de dano</div>`;
+                    });
+                    weaknessesHtml += '</div></div>';
+                });
+            } else {
+                weaknessesHtml += '<p class="empty-state">Seu time não tem fraquezas significativas!</p>';
+            }
+
+            if (Object.keys(teamResistances).length > 0) {
+                weaknessesHtml += '<h3 style="margin-top: 20px;">💪 Resistências do Time</h3>';
+                Object.entries(teamResistances).forEach(([type, pokemons]) => {
+                    weaknessesHtml += `<div class="weakness-item" style="border-left-color: #28a745;">
+                        <strong>${createTypeBadge(type)}</strong>
+                        <div style="margin-top: 8px;">`;
+                    pokemons.forEach(p => {
+                        weaknessesHtml += `<div>• ${p.pokemon} resiste (${getMultiplierText(p.mult)})</div>`;
+                    });
+                    weaknessesHtml += '</div></div>';
+                });
+            }
+
+            if (Object.keys(teamImmunities).length > 0) {
+                weaknessesHtml += '<h3 style="margin-top: 20px;">🚫 Imunidades do Time</h3>';
+                Object.entries(teamImmunities).forEach(([type, pokemons]) => {
+                    weaknessesHtml += `<div class="weakness-item" style="border-left-color: #17a2b8;">
+                        <strong>${createTypeBadge(type)}</strong>
+                        <div style="margin-top: 8px;">`;
+                    pokemons.forEach(name => {
+                        weaknessesHtml += `<div>• ${name} é imune</div>`;
+                    });
+                    weaknessesHtml += '</div></div>';
+                });
+            }
+
+            document.getElementById('weaknesses-tab').innerHTML = weaknessesHtml;
+
+            // Analisar cobertura de ataque
+            const coverageMap = {};
+            
+            team.forEach(pokemon => {
+                pokemon.types.forEach(type => {
+                    if (typeChart[type]) {
+                        for (let [defType, mult] of Object.entries(typeChart[type])) {
+                            if (!coverageMap[defType]) {
+                                coverageMap[defType] = { super: [], normal: [], weak: [], none: [] };
+                            }
+                            
+                            if (mult === 2) coverageMap[defType].super.push({ pokemon: pokemon.name, type: type });
+                            else if (mult === 0.5) coverageMap[defType].weak.push({ pokemon: pokemon.name, type: type });
+                            else if (mult === 0) coverageMap[defType].none.push({ pokemon: pokemon.name, type: type });
+                        }
+                    }
+                });
+            });
+
+            let coverageHtml = '<h3>⚔️ Cobertura de Ataque do Time</h3>';
+            
+            // Tipos que o time cobre bem
+            const wellCovered = Object.entries(coverageMap).filter(([_, data]) => data.super.length > 0);
+            if (wellCovered.length > 0) {
+                coverageHtml += '<h4 style="margin-top: 15px; color: #28a745;">✅ Tipos bem cobertos (Super Efetivo):</h4>';
+                wellCovered.forEach(([type, data]) => {
+                    coverageHtml += `<div class="coverage-item">
+                        <strong>${createTypeBadge(type)}</strong>
+                        <div style="margin-top: 8px;">`;
+                    data.super.forEach(p => {
+                        coverageHtml += `<div>• ${p.pokemon} (ataque ${p.type.toUpperCase()})</div>`;
+                    });
+                    coverageHtml += '</div></div>';
+                });
+            }
+
+            // Tipos que o time tem dificuldade
+            const poorCoverage = Object.entries(coverageMap).filter(([_, data]) => 
+                data.super.length === 0 && (data.weak.length > 0 || data.none.length > 0)
+            );
+            if (poorCoverage.length > 0) {
+                coverageHtml += '<h4 style="margin-top: 15px; color: #dc3545;">⚠️ Tipos mal cobertos:</h4>';
+                poorCoverage.forEach(([type, data]) => {
+                    coverageHtml += `<div class="coverage-item" style="border-left-color: #dc3545;">
+                        <strong>${createTypeBadge(type)}</strong>
+                        <div style="margin-top: 8px; color: #dc3545;">Nenhum Pokémon do time causa dano super efetivo</div>
+                    </div>`;
+                });
+            }
+
+            document.getElementById('coverage-tab').innerHTML = coverageHtml;
+        }
+
+        function analyzeCounter() {
+            const opponentType = document.getElementById('counterOpponentSelect').value;
+            const container = document.getElementById('counterResults');
+            
+            if (!opponentType) {
+                container.innerHTML = '<p class="empty-state">Selecione um tipo de oponente acima</p>';
+                return;
+            }
+
+            if (team.length === 0) {
+                container.innerHTML = '<p class="empty-state">Adicione Pokémon ao seu time primeiro!</p>';
+                return;
+            }
+
+            let html = `<h3>🎯 Recomendações contra ${opponentType.toUpperCase()}</h3>`;
+
+            // Analisar cada Pokémon do time
+            const recommendations = [];
+
+            team.forEach(pokemon => {
+                let offensiveScore = 0;
+                let defensiveScore = 0;
+                let bestMoveType = null;
+                let bestMoveMult = 0;
+
+                // Verificar efetividade ofensiva
+                pokemon.types.forEach(type => {
+                    if (typeChart[type] && typeChart[type][opponentType]) {
+                        const mult = typeChart[type][opponentType];
+                        if (mult > bestMoveMult) {
+                            bestMoveMult = mult;
+                            bestMoveType = type;
+                        }
+                        offensiveScore = Math.max(offensiveScore, mult);
+                    }
+                });
+
+                // Verificar efetividade defensiva
+                const defenseMultipliers = calculateTypeDefense(pokemon.types);
+                defensiveScore = defenseMultipliers[opponentType] || 1;
+
+                recommendations.push({
+                    pokemon: pokemon,
+                    offensiveScore: offensiveScore,
+                    defensiveScore: defensiveScore,
+                    bestMoveType: bestMoveType,
+                    bestMoveMult: bestMoveMult,
+                    overall: (offensiveScore / defensiveScore)
+                });
+            });
+
+            // Ordenar por score geral
+            recommendations.sort((a, b) => b.overall - a.overall);
+
+            recommendations.forEach((rec, index) => {
+                const isGood = rec.overall >= 2;
+                const isBad = rec.overall < 0.5;
+                const borderColor = isGood ? '#28a745' : isBad ? '#dc3545' : '#ffc107';
+                
+                html += `<div class="recommendation" style="border-left-color: ${borderColor}; background: ${isGood ? '#d4edda' : isBad ? '#f8d7da' : '#fff3cd'};">
+                    <h4 style="color: ${isGood ? '#155724' : isBad ? '#721c24' : '#856404'};">
+                        ${index === 0 && isGood ? '⭐ ' : ''}${rec.pokemon.name}
+                        ${rec.pokemon.types.map(t => createTypeBadge(t)).join(' ')}
+                    </h4>`;
+
+                if (rec.bestMoveType && rec.bestMoveMult > 0) {
+                    html += `<div style="margin-top: 10px;">
+                        <strong>🎯 Melhor ataque:</strong> Tipo ${createTypeBadge(rec.bestMoveType)} 
+                        (${getMultiplierText(rec.bestMoveMult)} de dano)
+                    </div>`;
+                } else {
+                    html += `<div style="margin-top: 10px;">
+                        <strong>⚠️ Ataque:</strong> Nenhum tipo causa dano efetivo
+                    </div>`;
+                }
+
+                html += `<div style="margin-top: 8px;">
+                    <strong>${rec.defensiveScore === 0 ? '🛡️' : rec.defensiveScore <= 0.5 ? '💚' : rec.defensiveScore >= 2 ? '⚠️' : '🔶'} Defesa:</strong> 
+                    Toma ${getMultiplierText(rec.defensiveScore)} de dano de ${opponentType.toUpperCase()}
+                </div>`;
+
+                if (index === 0 && isGood) {
+                    html += `<div style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.5); border-radius: 5px;">
+                        <strong>💡 Recomendação:</strong> Este é seu melhor Pokémon para esta luta!
+                    </div>`;
+                }
+
+                html += '</div>';
+            });
+
+            container.innerHTML = html;
+        }
+
+        function switchTab(tabName) {
+            // Remover active de todas as tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Ativar tab selecionada
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // Inicializar
+        document.getElementById('typeStats').innerHTML = '<p class="empty-state">Selecione um tipo para ver a análise</p>';
+        document.getElementById('matchupAnalysis').innerHTML = '<p class="empty-state">Selecione um tipo de oponente</p>';
+        updateTeamDisplay();
+    </script>
+</body>
+</html>
