@@ -13,32 +13,36 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
             min-height: 100vh;
             padding: 20px;
-            color: #333;
+            color: #e0e0e0;
         }
 
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            background: white;
+            background: #1e1e2e;
             border-radius: 20px;
             padding: 30px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 1px solid #2d2d44;
         }
 
         h1 {
             text-align: center;
-            color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
             margin-bottom: 10px;
             font-size: 2.5em;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
 
         .subtitle {
             text-align: center;
-            color: #666;
+            color: #a0a0b0;
             margin-bottom: 30px;
             font-size: 1.1em;
         }
@@ -57,14 +61,15 @@
         }
 
         .section {
-            background: #f8f9fa;
+            background: #252538;
             padding: 25px;
             border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid #2d2d44;
         }
 
         .section h2 {
-            color: #667eea;
+            color: #7c8ff0;
             margin-bottom: 20px;
             font-size: 1.5em;
             border-bottom: 3px solid #667eea;
@@ -81,14 +86,20 @@
             font-size: 16px;
             border: 2px solid #667eea;
             border-radius: 8px;
-            background: white;
+            background: #1e1e2e;
+            color: #e0e0e0;
             cursor: pointer;
             transition: all 0.3s;
         }
 
         select:hover {
             border-color: #764ba2;
-            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.5);
+        }
+
+        select option {
+            background: #1e1e2e;
+            color: #e0e0e0;
         }
 
         .stats-container {
@@ -97,14 +108,14 @@
         }
 
         .stat-group {
-            background: white;
+            background: #2d2d44;
             padding: 15px;
             border-radius: 10px;
             border-left: 4px solid #667eea;
         }
 
         .stat-group h3 {
-            color: #333;
+            color: #e0e0e0;
             margin-bottom: 12px;
             font-size: 1.2em;
         }
@@ -125,7 +136,7 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
             transition: all 0.3s;
         }
 
@@ -136,8 +147,8 @@
 
         .type-badge.clickable:hover {
             transform: translateY(-2px) scale(1.05);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-            filter: brightness(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+            filter: brightness(1.2);
         }
 
         .type-badge.clickable:active {
@@ -156,25 +167,25 @@
         }
 
         .multiplier {
-            background: rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.3);
             padding: 2px 6px;
             border-radius: 10px;
             font-size: 11px;
         }
 
         .empty-state {
-            color: #999;
+            color: #666;
             font-style: italic;
             padding: 10px;
         }
 
-        /* Cores dos tipos */
+        /* Cores dos tipos - ajustadas para dark theme */
         .type-normal { background: #A8A878; }
         .type-fire { background: #F08030; }
         .type-water { background: #6890F0; }
         .type-electric { background: #F8D030; color: #333 !important; }
         .type-grass { background: #78C850; }
-        .type-ice { background: #98D8D8; }
+        .type-ice { background: #98D8D8; color: #333 !important; }
         .type-fighting { background: #C03028; }
         .type-poison { background: #A040A0; }
         .type-ground { background: #E0C068; color: #333 !important; }
@@ -185,7 +196,7 @@
         .type-ghost { background: #705898; }
         .type-dragon { background: #7038F8; }
         .type-dark { background: #705848; }
-        .type-steel { background: #B8B8D0; }
+        .type-steel { background: #B8B8D0; color: #333 !important; }
         .type-fairy { background: #EE99AC; }
 
         /* Team Builder */
@@ -212,11 +223,17 @@
             border: 2px solid #667eea;
             border-radius: 8px;
             font-size: 14px;
+            background: #1e1e2e;
+            color: #e0e0e0;
+        }
+
+        input[type="text"]::placeholder {
+            color: #666;
         }
 
         button {
             padding: 12px 24px;
-            background: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
             border-radius: 8px;
@@ -227,18 +244,18 @@
         }
 
         button:hover {
-            background: #764ba2;
             transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+            filter: brightness(1.1);
         }
 
         button.remove-btn {
-            background: #dc3545;
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
             padding: 8px 16px;
         }
 
         button.remove-btn:hover {
-            background: #c82333;
+            filter: brightness(1.1);
         }
 
         .team-list {
@@ -248,7 +265,7 @@
         }
 
         .team-member {
-            background: white;
+            background: #2d2d44;
             padding: 15px;
             border-radius: 10px;
             display: flex;
@@ -267,19 +284,20 @@
         .team-member-name {
             font-weight: bold;
             font-size: 1.1em;
-            color: #333;
+            color: #e0e0e0;
             min-width: 150px;
         }
 
         .team-analysis {
             margin-top: 30px;
-            background: white;
+            background: #2d2d44;
             padding: 20px;
             border-radius: 10px;
+            border: 1px solid #3d3d54;
         }
 
         .weakness-item, .coverage-item {
-            background: #f8f9fa;
+            background: #1e1e2e;
             padding: 12px;
             margin: 10px 0;
             border-radius: 8px;
@@ -287,7 +305,7 @@
         }
 
         .recommendation {
-            background: #d4edda;
+            background: #1e3a1e;
             border-left-color: #28a745;
             padding: 15px;
             margin: 10px 0;
@@ -296,7 +314,7 @@
         }
 
         .recommendation h4 {
-            color: #155724;
+            color: #5ec96e;
             margin-bottom: 8px;
         }
 
@@ -311,7 +329,7 @@
             display: flex;
             gap: 10px;
             margin-bottom: 20px;
-            border-bottom: 2px solid #e0e0e0;
+            border-bottom: 2px solid #3d3d54;
         }
 
         .tab {
@@ -319,19 +337,19 @@
             cursor: pointer;
             border: none;
             background: transparent;
-            color: #666;
+            color: #888;
             font-weight: bold;
             border-bottom: 3px solid transparent;
             transition: all 0.3s;
         }
 
         .tab.active {
-            color: #667eea;
+            color: #7c8ff0;
             border-bottom-color: #667eea;
         }
 
         .tab:hover {
-            color: #764ba2;
+            color: #a0a0f0;
         }
 
         .tab-content {
@@ -343,7 +361,7 @@
         }
 
         .counter-analysis {
-            background: #fff3cd;
+            background: #3a2e1e;
             border-left-color: #ffc107;
             padding: 15px;
             margin: 10px 0;
@@ -352,22 +370,22 @@
         }
 
         .counter-analysis h4 {
-            color: #856404;
+            color: #ffd54f;
             margin-bottom: 8px;
         }
 
         .hint {
-            background: #e7f3ff;
+            background: #1e2a3a;
             padding: 12px;
             border-radius: 8px;
             margin-bottom: 15px;
             border-left: 4px solid #2196F3;
             font-size: 14px;
-            color: #0d47a1;
+            color: #64b5f6;
         }
 
         .hint strong {
-            color: #1565c0;
+            color: #90caf9;
         }
 
         @keyframes pulse {
@@ -377,6 +395,51 @@
 
         .type-badge.clickable:hover {
             animation: pulse 0.5s ease-in-out;
+        }
+
+        /* Scrollbar customizada para dark theme */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1e1e2e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        /* Ajustes adicionais para melhor contraste */
+        .stat-list > div {
+            color: #e0e0e0;
+        }
+
+        .weakness-item strong,
+        .coverage-item strong {
+            color: #e0e0e0;
+        }
+
+        .weakness-item div,
+        .coverage-item div {
+            color: #c0c0c0;
+        }
+
+        .coverage-item h4 {
+            color: #e0e0e0;
+        }
+
+        .recommendation div {
+            color: #d0d0d0;
+        }
+
+        .recommendation strong {
+            color: #e0e0e0;
         }
     </style>
 </head>
@@ -513,7 +576,7 @@
                 <div id="coverage-tab" class="tab-content"></div>
                 <div id="counter-tab" class="tab-content">
                     <div class="type-selector" style="margin-bottom: 20px;">
-                        <label style="display: block; margin-bottom: 10px; font-weight: bold;">Selecione o tipo do oponente:</label>
+                        <label style="display: block; margin-bottom: 10px; font-weight: bold; color: #e0e0e0;">Selecione o tipo do oponente:</label>
                         <select id="counterOpponentSelect" onchange="analyzeCounter()">
                             <option value="">Escolha um tipo</option>
                             <option value="normal">Normal</option>
@@ -941,7 +1004,7 @@
             // Tipos que o time cobre bem
             const wellCovered = Object.entries(coverageMap).filter(([_, data]) => data.super.length > 0);
             if (wellCovered.length > 0) {
-                coverageHtml += '<h4 style="margin-top: 15px; color: #28a745;">✅ Tipos bem cobertos (Super Efetivo):</h4>';
+                coverageHtml += '<h4 style="margin-top: 15px; color: #5ec96e;">✅ Tipos bem cobertos (Super Efetivo):</h4>';
                 wellCovered.forEach(([type, data]) => {
                     coverageHtml += `<div class="coverage-item">
                         <strong>${createTypeBadge(type)}</strong>
@@ -958,11 +1021,11 @@
                 data.super.length === 0 && (data.weak.length > 0 || data.none.length > 0)
             );
             if (poorCoverage.length > 0) {
-                coverageHtml += '<h4 style="margin-top: 15px; color: #dc3545;">⚠️ Tipos mal cobertos:</h4>';
+                coverageHtml += '<h4 style="margin-top: 15px; color: #ff6b6b;">⚠️ Tipos mal cobertos:</h4>';
                 poorCoverage.forEach(([type, data]) => {
                     coverageHtml += `<div class="coverage-item" style="border-left-color: #dc3545;">
                         <strong>${createTypeBadge(type)}</strong>
-                        <div style="margin-top: 8px; color: #dc3545;">Nenhum Pokémon do time causa dano super efetivo</div>
+                        <div style="margin-top: 8px; color: #ff6b6b;">Nenhum Pokémon do time causa dano super efetivo</div>
                     </div>`;
                 });
             }
@@ -1029,8 +1092,8 @@
                 const isBad = rec.overall < 0.5;
                 const borderColor = isGood ? '#28a745' : isBad ? '#dc3545' : '#ffc107';
                 
-                html += `<div class="recommendation" style="border-left-color: ${borderColor}; background: ${isGood ? '#d4edda' : isBad ? '#f8d7da' : '#fff3cd'};">
-                    <h4 style="color: ${isGood ? '#155724' : isBad ? '#721c24' : '#856404'};">
+                html += `<div class="recommendation" style="border-left-color: ${borderColor}; background: ${isGood ? '#1e3a1e' : isBad ? '#3a1e1e' : '#3a2e1e'};">
+                    <h4 style="color: ${isGood ? '#5ec96e' : isBad ? '#ff6b6b' : '#ffd54f'};">
                         ${index === 0 && isGood ? '⭐ ' : ''}${rec.pokemon.name}
                         ${rec.pokemon.types.map(t => createTypeBadge(t, null, false)).join(' ')}
                     </h4>`;
@@ -1052,7 +1115,7 @@
                 </div>`;
 
                 if (index === 0 && isGood) {
-                    html += `<div style="margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.5); border-radius: 5px;">
+                    html += `<div style="margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 5px;">
                         <strong>💡 Recomendação:</strong> Este é seu melhor Pokémon para esta luta!
                     </div>`;
                 }
