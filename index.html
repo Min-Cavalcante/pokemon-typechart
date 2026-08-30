@@ -126,6 +126,33 @@
             align-items: center;
             gap: 5px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .type-badge.clickable {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .type-badge.clickable:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            filter: brightness(1.1);
+        }
+
+        .type-badge.clickable:active {
+            transform: translateY(0) scale(1);
+        }
+
+        .type-badge.clickable::after {
+            content: "🔍";
+            font-size: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .type-badge.clickable:hover::after {
+            opacity: 1;
         }
 
         .multiplier {
@@ -328,12 +355,39 @@
             color: #856404;
             margin-bottom: 8px;
         }
+
+        .hint {
+            background: #e7f3ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2196F3;
+            font-size: 14px;
+            color: #0d47a1;
+        }
+
+        .hint strong {
+            color: #1565c0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .type-badge.clickable:hover {
+            animation: pulse 0.5s ease-in-out;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>⚡ Pokémon Type Analyzer</h1>
         <p class="subtitle">Analise tipos, monte seu time e receba recomendações estratégicas!</p>
+
+        <div class="hint">
+            <strong>💡 Dica:</strong> Clique em qualquer tipo (badge colorido) para analisá-lo automaticamente!
+        </div>
 
         <div class="main-grid">
             <!-- Análise de Tipo Individual -->
@@ -543,9 +597,20 @@
             return '1x';
         }
 
-        function createTypeBadge(type, multiplier = null) {
+        function createTypeBadge(type, multiplier = null, clickable = true) {
             const mult = multiplier !== null ? `<span class="multiplier">${getMultiplierText(multiplier)}</span>` : '';
-            return `<span class="type-badge type-${type}">${type.toUpperCase()} ${mult}</span>`;
+            const clickClass = clickable ? 'clickable' : '';
+            const onclick = clickable ? `onclick="selectType('${type}')"` : '';
+            return `<span class="type-badge type-${type} ${clickClass}" ${onclick}>${type.toUpperCase()} ${mult}</span>`;
+        }
+
+        function selectType(type) {
+            // Atualizar o select de análise de tipo
+            document.getElementById('typeSelect').value = type;
+            // Chamar a análise
+            analyzeType();
+            // Scroll suave para a seção de análise
+            document.querySelector('.main-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function analyzeType() {
@@ -667,7 +732,7 @@
             if (bestCounters.length > 0) {
                 html += '<div class="stat-list" style="margin-top: 10px;">';
                 bestCounters.forEach(counter => {
-                    let badge = createTypeBadge(counter.type);
+                    let badge = createTypeBadge(counter.type, null, true);
                     let defense = counter.defensive === 0 ? ' (Imune ao oponente!)' :
                                  counter.defensive === 0.5 ? ' (Resiste ao oponente)' :
                                  counter.defensive === 2 ? ' (⚠️ Fraco ao oponente)' : '';
@@ -749,7 +814,7 @@
                 html += `<div class="team-member">
                     <div class="team-member-info">
                         <span class="team-member-name">${pokemon.name}</span>
-                        ${pokemon.types.map(t => createTypeBadge(t)).join(' ')}
+                        ${pokemon.types.map(t => createTypeBadge(t, null, false)).join(' ')}
                     </div>
                     <button class="remove-btn" onclick="removeFromTeam(${pokemon.id})">❌ Remover</button>
                 </div>`;
@@ -882,7 +947,7 @@
                         <strong>${createTypeBadge(type)}</strong>
                         <div style="margin-top: 8px;">`;
                     data.super.forEach(p => {
-                        coverageHtml += `<div>• ${p.pokemon} (ataque ${p.type.toUpperCase()})</div>`;
+                        coverageHtml += `<div>• ${p.pokemon} (ataque ${createTypeBadge(p.type, null, false)})</div>`;
                     });
                     coverageHtml += '</div></div>';
                 });
@@ -919,7 +984,7 @@
                 return;
             }
 
-            let html = `<h3>🎯 Recomendações contra ${opponentType.toUpperCase()}</h3>`;
+            let html = `<h3>🎯 Recomendações contra ${createTypeBadge(opponentType, null, false)}</h3>`;
 
             // Analisar cada Pokémon do time
             const recommendations = [];
@@ -967,12 +1032,12 @@
                 html += `<div class="recommendation" style="border-left-color: ${borderColor}; background: ${isGood ? '#d4edda' : isBad ? '#f8d7da' : '#fff3cd'};">
                     <h4 style="color: ${isGood ? '#155724' : isBad ? '#721c24' : '#856404'};">
                         ${index === 0 && isGood ? '⭐ ' : ''}${rec.pokemon.name}
-                        ${rec.pokemon.types.map(t => createTypeBadge(t)).join(' ')}
+                        ${rec.pokemon.types.map(t => createTypeBadge(t, null, false)).join(' ')}
                     </h4>`;
 
                 if (rec.bestMoveType && rec.bestMoveMult > 0) {
                     html += `<div style="margin-top: 10px;">
-                        <strong>🎯 Melhor ataque:</strong> Tipo ${createTypeBadge(rec.bestMoveType)} 
+                        <strong>🎯 Melhor ataque:</strong> Tipo ${createTypeBadge(rec.bestMoveType, null, false)} 
                         (${getMultiplierText(rec.bestMoveMult)} de dano)
                     </div>`;
                 } else {
@@ -983,7 +1048,7 @@
 
                 html += `<div style="margin-top: 8px;">
                     <strong>${rec.defensiveScore === 0 ? '🛡️' : rec.defensiveScore <= 0.5 ? '💚' : rec.defensiveScore >= 2 ? '⚠️' : '🔶'} Defesa:</strong> 
-                    Toma ${getMultiplierText(rec.defensiveScore)} de dano de ${opponentType.toUpperCase()}
+                    Toma ${getMultiplierText(rec.defensiveScore)} de dano de ${createTypeBadge(opponentType, null, false)}
                 </div>`;
 
                 if (index === 0 && isGood) {
