@@ -80,6 +80,13 @@
             margin-bottom: 20px;
         }
 
+        .dual-type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
         select {
             width: 100%;
             padding: 12px;
@@ -441,6 +448,16 @@
         .recommendation strong {
             color: #e0e0e0;
         }
+
+        .type-display {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #1e1e2e;
+            border-radius: 8px;
+        }
     </style>
 </head>
 <body>
@@ -449,16 +466,37 @@
         <p class="subtitle">Analise tipos, monte seu time e receba recomendações estratégicas!</p>
 
         <div class="hint">
-            <strong>💡 Dica:</strong> Clique em qualquer tipo (badge colorido) para analisá-lo automaticamente!
+            <strong>💡 Dica:</strong> Clique em qualquer tipo (badge colorido) para analisá-lo automaticamente! Agora com suporte para Dual-Type!
         </div>
 
         <div class="main-grid">
             <!-- Análise de Tipo Individual -->
             <div class="section">
                 <h2>🔍 Análise de Tipo</h2>
-                <div class="type-selector">
-                    <select id="typeSelect" onchange="analyzeType()">
-                        <option value="">Selecione um tipo</option>
+                <div class="dual-type-selector">
+                    <select id="typeSelect1" onchange="analyzeType()">
+                        <option value="">Tipo 1</option>
+                        <option value="normal">Normal</option>
+                        <option value="fire">Fire (Fogo)</option>
+                        <option value="water">Water (Água)</option>
+                        <option value="electric">Electric (Elétrico)</option>
+                        <option value="grass">Grass (Planta)</option>
+                        <option value="ice">Ice (Gelo)</option>
+                        <option value="fighting">Fighting (Lutador)</option>
+                        <option value="poison">Poison (Venenoso)</option>
+                        <option value="ground">Ground (Terra)</option>
+                        <option value="flying">Flying (Voador)</option>
+                        <option value="psychic">Psychic (Psíquico)</option>
+                        <option value="bug">Bug (Inseto)</option>
+                        <option value="rock">Rock (Pedra)</option>
+                        <option value="ghost">Ghost (Fantasma)</option>
+                        <option value="dragon">Dragon (Dragão)</option>
+                        <option value="dark">Dark (Sombrio)</option>
+                        <option value="steel">Steel (Aço)</option>
+                        <option value="fairy">Fairy (Fada)</option>
+                    </select>
+                    <select id="typeSelect2" onchange="analyzeType()">
+                        <option value="">Tipo 2 (Opcional)</option>
                         <option value="normal">Normal</option>
                         <option value="fire">Fire (Fogo)</option>
                         <option value="water">Water (Água)</option>
@@ -485,9 +523,30 @@
             <!-- Análise Contra Tipo Específico -->
             <div class="section">
                 <h2>⚔️ Analisar Contra Oponente</h2>
-                <div class="type-selector">
-                    <select id="opponentSelect" onchange="analyzeMatchup()">
-                        <option value="">Selecione o tipo do oponente</option>
+                <div class="dual-type-selector">
+                    <select id="opponentSelect1" onchange="analyzeMatchup()">
+                        <option value="">Tipo 1 do Oponente</option>
+                        <option value="normal">Normal</option>
+                        <option value="fire">Fire (Fogo)</option>
+                        <option value="water">Water (Água)</option>
+                        <option value="electric">Electric (Elétrico)</option>
+                        <option value="grass">Grass (Planta)</option>
+                        <option value="ice">Ice (Gelo)</option>
+                        <option value="fighting">Fighting (Lutador)</option>
+                        <option value="poison">Poison (Venenoso)</option>
+                        <option value="ground">Ground (Terra)</option>
+                        <option value="flying">Flying (Voador)</option>
+                        <option value="psychic">Psychic (Psíquico)</option>
+                        <option value="bug">Bug (Inseto)</option>
+                        <option value="rock">Rock (Pedra)</option>
+                        <option value="ghost">Ghost (Fantasma)</option>
+                        <option value="dragon">Dragon (Dragão)</option>
+                        <option value="dark">Dark (Sombrio)</option>
+                        <option value="steel">Steel (Aço)</option>
+                        <option value="fairy">Fairy (Fada)</option>
+                    </select>
+                    <select id="opponentSelect2" onchange="analyzeMatchup()">
+                        <option value="">Tipo 2 (Opcional)</option>
                         <option value="normal">Normal</option>
                         <option value="fire">Fire (Fogo)</option>
                         <option value="water">Water (Água)</option>
@@ -628,32 +687,11 @@
             fairy: { fire: 0.5, fighting: 2, poison: 0.5, dragon: 2, dark: 2, steel: 0.5 }
         };
 
-        // Tabela de defesa (que tipo é forte contra qual)
-        const defenseChart = {
-            normal: { fighting: 2, ghost: 0 },
-            fire: { fire: 0.5, water: 2, grass: 0.5, ice: 0.5, ground: 2, bug: 0.5, rock: 2, steel: 0.5, fairy: 0.5 },
-            water: { fire: 0.5, water: 0.5, electric: 2, grass: 2, ice: 0.5, steel: 0.5 },
-            electric: { electric: 0.5, ground: 2, flying: 0.5, steel: 0.5 },
-            grass: { fire: 2, water: 0.5, electric: 0.5, grass: 0.5, ice: 2, poison: 2, ground: 0.5, flying: 2, bug: 2 },
-            ice: { fire: 2, ice: 0.5, fighting: 2, rock: 2, steel: 2 },
-            fighting: { flying: 2, psychic: 2, bug: 0.5, rock: 0.5, dark: 0.5, fairy: 2 },
-            poison: { grass: 0.5, fighting: 0.5, poison: 0.5, ground: 2, psychic: 2, bug: 0.5, fairy: 0.5 },
-            ground: { water: 2, electric: 0, grass: 2, ice: 2, poison: 0.5, rock: 0.5 },
-            flying: { electric: 2, grass: 0.5, ice: 2, fighting: 0.5, ground: 0, bug: 0.5, rock: 2 },
-            psychic: { fighting: 0.5, psychic: 0.5, bug: 2, ghost: 2, dark: 2 },
-            bug: { fire: 2, grass: 0.5, fighting: 0.5, ground: 0.5, flying: 2, rock: 2 },
-            rock: { normal: 0.5, fire: 0.5, water: 2, grass: 2, fighting: 2, poison: 0.5, ground: 2, flying: 0.5, steel: 2 },
-            ghost: { normal: 0, fighting: 0, poison: 0.5, bug: 0.5, ghost: 2, dark: 2 },
-            dragon: { fire: 0.5, water: 0.5, electric: 0.5, grass: 0.5, ice: 2, dragon: 2, fairy: 2 },
-            dark: { fighting: 2, psychic: 0, bug: 2, ghost: 0.5, dark: 0.5, fairy: 2 },
-            steel: { normal: 0.5, fire: 2, grass: 0.5, ice: 0.5, fighting: 2, poison: 0, ground: 2, flying: 0.5, psychic: 0.5, bug: 0.5, rock: 0.5, dragon: 0.5, steel: 0.5, fairy: 0.5 },
-            fairy: { fighting: 0.5, poison: 2, bug: 0.5, dragon: 0, dark: 0.5, steel: 2 }
-        };
-
         let team = [];
 
         function getMultiplierText(mult) {
             if (mult === 0) return '0x (Imune)';
+            if (mult === 0.25) return '¼x';
             if (mult === 0.5) return '½x';
             if (mult === 2) return '2x';
             if (mult === 4) return '4x';
@@ -669,61 +707,118 @@
 
         function selectType(type) {
             // Atualizar o select de análise de tipo
-            document.getElementById('typeSelect').value = type;
+            document.getElementById('typeSelect1').value = type;
+            document.getElementById('typeSelect2').value = '';
             // Chamar a análise
             analyzeType();
             // Scroll suave para a seção de análise
             document.querySelector('.main-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
+        function calculateTypeDefense(types) {
+            const multipliers = {};
+            
+            // Inicializar todos os tipos com multiplicador 1
+            Object.keys(typeChart).forEach(type => {
+                multipliers[type] = 1;
+            });
+
+            // Calcular multiplicadores para cada tipo do Pokémon
+            types.forEach(defenderType => {
+                for (let [attackType, matchups] of Object.entries(typeChart)) {
+                    if (matchups[defenderType] !== undefined) {
+                        multipliers[attackType] *= matchups[defenderType];
+                    }
+                }
+            });
+
+            return multipliers;
+        }
+
         function analyzeType() {
-            const type = document.getElementById('typeSelect').value;
+            const type1 = document.getElementById('typeSelect1').value;
+            const type2 = document.getElementById('typeSelect2').value;
             const container = document.getElementById('typeStats');
             
-            if (!type) {
-                container.innerHTML = '<p class="empty-state">Selecione um tipo para ver a análise</p>';
+            if (!type1) {
+                container.innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 para ver a análise</p>';
                 return;
             }
 
-            // Analisar defesa (o que o tipo toma)
-            const weakTo = [];
-            const resistsTo = [];
-            const immuneTo = [];
+            const types = type2 ? [type1, type2] : [type1];
 
-            for (let [attackType, matchups] of Object.entries(typeChart)) {
-                if (matchups[type] === 2) weakTo.push(attackType);
-                else if (matchups[type] === 0.5) resistsTo.push(attackType);
-                else if (matchups[type] === 0) immuneTo.push(attackType);
+            // Calcular defesa usando a função que já existe
+            const defenseMultipliers = calculateTypeDefense(types);
+
+            // Agrupar por multiplicador
+            const immune = [];
+            const x025 = [];
+            const x05 = [];
+            const x2 = [];
+            const x4 = [];
+
+            for (let [attackType, mult] of Object.entries(defenseMultipliers)) {
+                if (mult === 0) immune.push(attackType);
+                else if (mult === 0.25) x025.push(attackType);
+                else if (mult === 0.5) x05.push(attackType);
+                else if (mult === 2) x2.push(attackType);
+                else if (mult === 4) x4.push(attackType);
             }
 
-            // Analisar ataque (contra o que é efetivo)
+            // Calcular ataque (pegar o melhor dos dois tipos para cada defensor)
+            const attackEffectiveness = {};
+            types.forEach(attackerType => {
+                if (typeChart[attackerType]) {
+                    for (let [defType, mult] of Object.entries(typeChart[attackerType])) {
+                        if (!attackEffectiveness[defType] || mult > attackEffectiveness[defType]) {
+                            attackEffectiveness[defType] = mult;
+                        }
+                    }
+                }
+            });
+
             const superEffective = [];
             const notVeryEffective = [];
             const noEffect = [];
 
-            if (typeChart[type]) {
-                for (let [defType, mult] of Object.entries(typeChart[type])) {
-                    if (mult === 2) superEffective.push(defType);
-                    else if (mult === 0.5) notVeryEffective.push(defType);
-                    else if (mult === 0) noEffect.push(defType);
-                }
+            for (let [defType, mult] of Object.entries(attackEffectiveness)) {
+                if (mult === 2) superEffective.push(defType);
+                else if (mult === 0.5) notVeryEffective.push(defType);
+                else if (mult === 0) noEffect.push(defType);
             }
 
-            let html = '<div class="stat-group"><h3>🛡️ DEFESA - Dano Recebido</h3><div class="stat-list">';
+            let html = '';
             
-            if (weakTo.length > 0) {
-                html += '<div style="width: 100%; margin-bottom: 10px;"><strong>Fraco contra (2x):</strong></div>';
-                weakTo.forEach(t => html += createTypeBadge(t, 2));
+            // Mostrar os tipos selecionados
+            html += '<div class="type-display"><strong>Analisando:</strong> ';
+            types.forEach(t => html += createTypeBadge(t, null, false));
+            html += '</div>';
+
+            html += '<div class="stat-group"><h3>🛡️ DEFESA - Dano Recebido</h3><div class="stat-list">';
+            
+            if (x4.length > 0) {
+                html += '<div style="width: 100%; margin-bottom: 10px;"><strong style="color: #ff4444;">Muito fraco contra (4x):</strong></div>';
+                x4.forEach(t => html += createTypeBadge(t, 4));
+            }
+
+            if (x2.length > 0) {
+                html += '<div style="width: 100%; margin: 10px 0;"><strong>Fraco contra (2x):</strong></div>';
+                x2.forEach(t => html += createTypeBadge(t, 2));
             }
             
-            if (resistsTo.length > 0) {
+            if (x05.length > 0) {
                 html += '<div style="width: 100%; margin: 10px 0;"><strong>Resiste a (½x):</strong></div>';
-                resistsTo.forEach(t => html += createTypeBadge(t, 0.5));
+                x05.forEach(t => html += createTypeBadge(t, 0.5));
+            }
+
+            if (x025.length > 0) {
+                html += '<div style="width: 100%; margin: 10px 0;"><strong style="color: #44ff44;">Muito resistente a (¼x):</strong></div>';
+                x025.forEach(t => html += createTypeBadge(t, 0.25));
             }
             
-            if (immuneTo.length > 0) {
-                html += '<div style="width: 100%; margin: 10px 0;"><strong>Imune a (0x):</strong></div>';
-                immuneTo.forEach(t => html += createTypeBadge(t, 0));
+            if (immune.length > 0) {
+                html += '<div style="width: 100%; margin: 10px 0;"><strong style="color: #44ffff;">Imune a (0x):</strong></div>';
+                immune.forEach(t => html += createTypeBadge(t, 0));
             }
             
             html += '</div></div>';
@@ -755,51 +850,65 @@
         }
 
         function analyzeMatchup() {
-            const opponent = document.getElementById('opponentSelect').value;
+            const opponentType1 = document.getElementById('opponentSelect1').value;
+            const opponentType2 = document.getElementById('opponentSelect2').value;
             const container = document.getElementById('matchupAnalysis');
             
-            if (!opponent) {
-                container.innerHTML = '<p class="empty-state">Selecione um tipo de oponente</p>';
+            if (!opponentType1) {
+                container.innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 do oponente</p>';
                 return;
             }
 
-            // Encontrar melhores tipos para usar contra o oponente
+            const opponentTypes = opponentType2 ? [opponentType1, opponentType2] : [opponentType1];
+
+            // Calcular a defesa do oponente (para saber o que é efetivo contra ele)
+            const opponentDefense = calculateTypeDefense(opponentTypes);
+
+            // Encontrar tipos que são super efetivos contra o oponente
             const bestCounters = [];
             
-            for (let [attackType, matchups] of Object.entries(typeChart)) {
-                if (matchups[opponent] === 2) {
-                    // Verificar também como esse tipo se defende contra o oponente
-                    let defensiveMultiplier = 1;
-                    if (typeChart[opponent] && typeChart[opponent][attackType] !== undefined) {
-                        defensiveMultiplier = typeChart[opponent][attackType];
-                    }
+            for (let [attackType, mult] of Object.entries(opponentDefense)) {
+                if (mult >= 2) {
+                    // Calcular como esse tipo se defende contra o oponente
+                    const counterDefense = calculateTypeDefense([attackType]);
+                    let defensiveScore = 1;
+                    opponentTypes.forEach(oppType => {
+                        if (typeChart[oppType] && typeChart[oppType][attackType] !== undefined) {
+                            defensiveScore *= typeChart[oppType][attackType];
+                        }
+                    });
                     
                     bestCounters.push({
                         type: attackType,
-                        offensive: 2,
-                        defensive: defensiveMultiplier
+                        offensive: mult,
+                        defensive: defensiveScore
                     });
                 }
             }
 
             bestCounters.sort((a, b) => {
-                // Priorizar tipos que resistem ao oponente
-                if (a.defensive < b.defensive) return -1;
-                if (a.defensive > b.defensive) return 1;
-                return 0;
+                // Priorizar efetividade ofensiva e depois defensiva
+                const scoreA = a.offensive / (a.defensive || 1);
+                const scoreB = b.offensive / (b.defensive || 1);
+                return scoreB - scoreA;
             });
 
-            let html = `<div class="recommendation">
-                <h4>🎯 Melhores Tipos Contra ${opponent.toUpperCase()}</h4>`;
+            let html = '<div class="type-display"><strong>Oponente:</strong> ';
+            opponentTypes.forEach(t => html += createTypeBadge(t, null, false));
+            html += '</div>';
+
+            html += `<div class="recommendation">
+                <h4>🎯 Melhores Tipos Contra Este Oponente</h4>`;
             
             if (bestCounters.length > 0) {
                 html += '<div class="stat-list" style="margin-top: 10px;">';
                 bestCounters.forEach(counter => {
                     let badge = createTypeBadge(counter.type, null, true);
-                    let defense = counter.defensive === 0 ? ' (Imune ao oponente!)' :
-                                 counter.defensive === 0.5 ? ' (Resiste ao oponente)' :
-                                 counter.defensive === 2 ? ' (⚠️ Fraco ao oponente)' : '';
-                    html += `<div style="width: 100%; margin: 5px 0;">${badge} ${defense}</div>`;
+                    let offense = ` (causa ${getMultiplierText(counter.offensive)})`;
+                    let defense = counter.defensive === 0 ? ' 🛡️ Imune!' :
+                                 counter.defensive <= 0.5 ? ' 💚 Resiste' :
+                                 counter.defensive >= 2 ? ' ⚠️ Fraco' : '';
+                    html += `<div style="width: 100%; margin: 5px 0;">${badge} ${offense} ${defense}</div>`;
                 });
                 html += '</div>';
             } else {
@@ -808,19 +917,50 @@
 
             html += '</div>';
 
-            // Mostrar quais tipos o oponente é forte contra
-            const opponentStrengths = [];
-            if (typeChart[opponent]) {
-                for (let [defType, mult] of Object.entries(typeChart[opponent])) {
-                    if (mult === 2) opponentStrengths.push(defType);
-                }
+            // Mostrar fraquezas e resistências do oponente
+            const opponent4x = [];
+            const opponent2x = [];
+            const opponent05x = [];
+            const opponent025x = [];
+            const opponentImmune = [];
+
+            for (let [type, mult] of Object.entries(opponentDefense)) {
+                if (mult === 4) opponent4x.push(type);
+                else if (mult === 2) opponent2x.push(type);
+                else if (mult === 0.5) opponent05x.push(type);
+                else if (mult === 0.25) opponent025x.push(type);
+                else if (mult === 0) opponentImmune.push(type);
             }
 
-            if (opponentStrengths.length > 0) {
-                html += `<div class="weakness-item">
-                    <h4>⚠️ ${opponent.toUpperCase()} é forte contra:</h4>
-                    <div class="stat-list" style="margin-top: 10px;">`;
-                opponentStrengths.forEach(t => html += createTypeBadge(t));
+            html += '<div class="weakness-item"><h4>⚠️ Fraquezas do Oponente:</h4><div class="stat-list" style="margin-top: 10px;">';
+            
+            if (opponent4x.length > 0) {
+                html += '<div style="width: 100%;"><strong style="color: #5ec96e;">4x Fraco:</strong></div>';
+                opponent4x.forEach(t => html += createTypeBadge(t));
+            }
+            if (opponent2x.length > 0) {
+                html += '<div style="width: 100%; margin-top: 10px;"><strong>2x Fraco:</strong></div>';
+                opponent2x.forEach(t => html += createTypeBadge(t));
+            }
+            
+            html += '</div></div>';
+
+            if (opponent05x.length > 0 || opponent025x.length > 0 || opponentImmune.length > 0) {
+                html += '<div class="weakness-item"><h4>💪 Resistências do Oponente:</h4><div class="stat-list" style="margin-top: 10px;">';
+                
+                if (opponent05x.length > 0) {
+                    html += '<div style="width: 100%;"><strong>½x Resiste:</strong></div>';
+                    opponent05x.forEach(t => html += createTypeBadge(t));
+                }
+                if (opponent025x.length > 0) {
+                    html += '<div style="width: 100%; margin-top: 10px;"><strong>¼x Resiste:</strong></div>';
+                    opponent025x.forEach(t => html += createTypeBadge(t));
+                }
+                if (opponentImmune.length > 0) {
+                    html += '<div style="width: 100%; margin-top: 10px;"><strong>Imune:</strong></div>';
+                    opponentImmune.forEach(t => html += createTypeBadge(t));
+                }
+                
                 html += '</div></div>';
             }
 
@@ -884,26 +1024,6 @@
             });
 
             container.innerHTML = html;
-        }
-
-        function calculateTypeDefense(types) {
-            const multipliers = {};
-            
-            // Inicializar todos os tipos com multiplicador 1
-            Object.keys(typeChart).forEach(type => {
-                multipliers[type] = 1;
-            });
-
-            // Calcular multiplicadores para cada tipo do Pokémon
-            types.forEach(defenderType => {
-                for (let [attackType, matchups] of Object.entries(typeChart)) {
-                    if (matchups[defenderType] !== undefined) {
-                        multipliers[attackType] *= matchups[defenderType];
-                    }
-                }
-            });
-
-            return multipliers;
         }
 
         function analyzeTeam() {
@@ -1137,8 +1257,8 @@
         }
 
         // Inicializar
-        document.getElementById('typeStats').innerHTML = '<p class="empty-state">Selecione um tipo para ver a análise</p>';
-        document.getElementById('matchupAnalysis').innerHTML = '<p class="empty-state">Selecione um tipo de oponente</p>';
+        document.getElementById('typeStats').innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 para ver a análise</p>';
+        document.getElementById('matchupAnalysis').innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 do oponente</p>';
         updateTeamDisplay();
     </script>
 </body>
