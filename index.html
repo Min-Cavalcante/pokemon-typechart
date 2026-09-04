@@ -185,6 +185,11 @@
             opacity: 1;
         }
 
+        .type-badge.selected {
+            box-shadow: 0 0 0 3px #ffc107, 0 4px 12px rgba(0,0,0,0.6);
+            transform: scale(1.05);
+        }
+
         .multiplier {
             background: rgba(0,0,0,0.3);
             padding: 2px 6px;
@@ -541,7 +546,7 @@
         <p class="subtitle">Analise tipos, monte seu time e receba recomendações estratégicas!</p>
 
         <div class="hint">
-            <strong>💡 Dica:</strong> Clique em qualquer tipo colorido para selecioná-lo rapidamente!
+            <strong>💡 Dica:</strong> Clique em um tipo para selecioná-lo. Clique novamente no mesmo tipo para desselecioná-lo!
         </div>
 
         <div class="main-grid">
@@ -822,57 +827,113 @@
             document.querySelector('.main-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        function selectTypeForAnalysis(type, position) {
+        function selectTypeForAnalysis(type) {
             const select1 = document.getElementById('typeSelect1');
             const select2 = document.getElementById('typeSelect2');
             
-            if (position === 1 || !select1.value) {
-                select1.value = type;
+            // Se clicou no tipo que já é o tipo 1, desseleciona
+            if (select1.value === type) {
+                select1.value = '';
+                // Se tinha tipo 2, move para tipo 1
+                if (select2.value) {
+                    select1.value = select2.value;
+                    select2.value = '';
+                }
+            }
+            // Se clicou no tipo que já é o tipo 2, desseleciona tipo 2
+            else if (select2.value === type) {
                 select2.value = '';
-            } else if (select1.value && select1.value !== type) {
+            }
+            // Se não tem tipo 1, o clique vira tipo 1
+            else if (!select1.value) {
+                select1.value = type;
+            }
+            // Se tem tipo 1 mas não tipo 2, o clique vira tipo 2
+            else if (!select2.value) {
+                select2.value = type;
+            }
+            // Se ambos estão preenchidos, substitui tipo 2
+            else {
                 select2.value = type;
             }
             
+            updateTypeGridSelection('typeGridAnalysis', select1.value, select2.value);
             analyzeType();
         }
 
-        function selectOpponentType(type, position) {
+        function selectOpponentType(type) {
             const select1 = document.getElementById('opponentSelect1');
             const select2 = document.getElementById('opponentSelect2');
             
-            if (position === 1 || !select1.value) {
-                select1.value = type;
+            // Se clicou no tipo que já é o tipo 1, desseleciona
+            if (select1.value === type) {
+                select1.value = '';
+                // Se tinha tipo 2, move para tipo 1
+                if (select2.value) {
+                    select1.value = select2.value;
+                    select2.value = '';
+                }
+            }
+            // Se clicou no tipo que já é o tipo 2, desseleciona tipo 2
+            else if (select2.value === type) {
                 select2.value = '';
-            } else if (select1.value && select1.value !== type) {
+            }
+            // Se não tem tipo 1, o clique vira tipo 1
+            else if (!select1.value) {
+                select1.value = type;
+            }
+            // Se tem tipo 1 mas não tipo 2, o clique vira tipo 2
+            else if (!select2.value) {
+                select2.value = type;
+            }
+            // Se ambos estão preenchidos, substitui tipo 2
+            else {
                 select2.value = type;
             }
             
+            updateTypeGridSelection('typeGridOpponent', select1.value, select2.value);
             analyzeMatchup();
+        }
+
+        function updateTypeGridSelection(gridId, type1, type2) {
+            const grid = document.getElementById(gridId);
+            const badges = grid.querySelectorAll('.type-badge');
+            
+            badges.forEach(badge => {
+                const badgeType = badge.textContent.toLowerCase().trim();
+                if (badgeType === type1 || badgeType === type2) {
+                    badge.classList.add('selected');
+                } else {
+                    badge.classList.remove('selected');
+                }
+            });
         }
 
         function renderTypeGrid() {
             // Grade para Análise de Tipo
             const typeGridAnalysis = document.getElementById('typeGridAnalysis');
             typeGridAnalysis.innerHTML = allTypes.map(type => 
-                `<div class="type-badge type-${type} clickable" onclick="selectTypeForAnalysis('${type}', 1)">${type.toUpperCase()}</div>`
+                `<div class="type-badge type-${type} clickable" onclick="selectTypeForAnalysis('${type}')">${type.toUpperCase()}</div>`
             ).join('');
 
             // Grade para Análise de Oponente
             const typeGridOpponent = document.getElementById('typeGridOpponent');
             typeGridOpponent.innerHTML = allTypes.map(type => 
-                `<div class="type-badge type-${type} clickable" onclick="selectOpponentType('${type}', 1)">${type.toUpperCase()}</div>`
+                `<div class="type-badge type-${type} clickable" onclick="selectOpponentType('${type}')">${type.toUpperCase()}</div>`
             ).join('');
         }
 
         function clearTypeAnalysis() {
             document.getElementById('typeSelect1').value = '';
             document.getElementById('typeSelect2').value = '';
+            updateTypeGridSelection('typeGridAnalysis', '', '');
             document.getElementById('typeStats').innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 para ver a análise</p>';
         }
 
         function clearOpponentAnalysis() {
             document.getElementById('opponentSelect1').value = '';
             document.getElementById('opponentSelect2').value = '';
+            updateTypeGridSelection('typeGridOpponent', '', '');
             document.getElementById('matchupAnalysis').innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 do oponente</p>';
         }
 
@@ -911,6 +972,8 @@
             const type1 = document.getElementById('typeSelect1').value;
             const type2 = document.getElementById('typeSelect2').value;
             const container = document.getElementById('typeStats');
+            
+            updateTypeGridSelection('typeGridAnalysis', type1, type2);
             
             if (!type1) {
                 container.innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 para ver a análise</p>';
@@ -1025,6 +1088,8 @@
             const opponentType1 = document.getElementById('opponentSelect1').value;
             const opponentType2 = document.getElementById('opponentSelect2').value;
             const container = document.getElementById('matchupAnalysis');
+            
+            updateTypeGridSelection('typeGridOpponent', opponentType1, opponentType2);
             
             if (!opponentType1) {
                 container.innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 do oponente</p>';
