@@ -486,6 +486,53 @@
             background: #1e1e2e;
             border-radius: 8px;
         }
+
+        /* Grade de Tipos Clicáveis */
+        .type-grid {
+            background: #1e1e2e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #2d2d44;
+        }
+
+        .type-grid h4 {
+            color: #7c8ff0;
+            margin-bottom: 12px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .type-grid-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .type-grid-items {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+        }
+
+        .type-grid .type-badge {
+            justify-content: center;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .type-grid .type-badge:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+        }
+
+        .type-grid-label {
+            color: #a0a0b0;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -494,13 +541,21 @@
         <p class="subtitle">Analise tipos, monte seu time e receba recomendações estratégicas!</p>
 
         <div class="hint">
-            <strong>💡 Dica:</strong> Clique em qualquer tipo (badge colorido) para analisá-lo automaticamente! Agora com suporte para Dual-Type!
+            <strong>💡 Dica:</strong> Clique em qualquer tipo colorido para selecioná-lo rapidamente!
         </div>
 
         <div class="main-grid">
             <!-- Análise de Tipo Individual -->
             <div class="section">
                 <h2>🔍 Análise de Tipo</h2>
+                
+                <!-- Grade de Tipos Clicáveis -->
+                <div class="type-grid">
+                    <h4>⚡ Selecione clicando nos tipos:</h4>
+                    <div class="type-grid-items" id="typeGridAnalysis"></div>
+                </div>
+
+                <!-- Selects Tradicionais -->
                 <div class="selector-with-clear">
                     <div class="dual-type-selector">
                         <select id="typeSelect1" onchange="analyzeType()">
@@ -554,6 +609,14 @@
             <!-- Análise Contra Tipo Específico -->
             <div class="section">
                 <h2>⚔️ Analisar Contra Oponente</h2>
+                
+                <!-- Grade de Tipos Clicáveis para Oponente -->
+                <div class="type-grid">
+                    <h4>🎯 Selecione o tipo do oponente:</h4>
+                    <div class="type-grid-items" id="typeGridOpponent"></div>
+                </div>
+
+                <!-- Selects Tradicionais -->
                 <div class="selector-with-clear">
                     <div class="dual-type-selector">
                         <select id="opponentSelect1" onchange="analyzeMatchup()">
@@ -725,6 +788,12 @@
             fairy: { fire: 0.5, fighting: 2, poison: 0.5, dragon: 2, dark: 2, steel: 0.5 }
         };
 
+        const allTypes = [
+            'normal', 'fire', 'water', 'electric', 'grass', 'ice',
+            'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug',
+            'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'
+        ];
+
         let team = [];
 
         function getMultiplierText(mult) {
@@ -751,6 +820,48 @@
             analyzeType();
             // Scroll suave para a seção de análise
             document.querySelector('.main-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function selectTypeForAnalysis(type, position) {
+            const select1 = document.getElementById('typeSelect1');
+            const select2 = document.getElementById('typeSelect2');
+            
+            if (position === 1 || !select1.value) {
+                select1.value = type;
+                select2.value = '';
+            } else if (select1.value && select1.value !== type) {
+                select2.value = type;
+            }
+            
+            analyzeType();
+        }
+
+        function selectOpponentType(type, position) {
+            const select1 = document.getElementById('opponentSelect1');
+            const select2 = document.getElementById('opponentSelect2');
+            
+            if (position === 1 || !select1.value) {
+                select1.value = type;
+                select2.value = '';
+            } else if (select1.value && select1.value !== type) {
+                select2.value = type;
+            }
+            
+            analyzeMatchup();
+        }
+
+        function renderTypeGrid() {
+            // Grade para Análise de Tipo
+            const typeGridAnalysis = document.getElementById('typeGridAnalysis');
+            typeGridAnalysis.innerHTML = allTypes.map(type => 
+                `<div class="type-badge type-${type} clickable" onclick="selectTypeForAnalysis('${type}', 1)">${type.toUpperCase()}</div>`
+            ).join('');
+
+            // Grade para Análise de Oponente
+            const typeGridOpponent = document.getElementById('typeGridOpponent');
+            typeGridOpponent.innerHTML = allTypes.map(type => 
+                `<div class="type-badge type-${type} clickable" onclick="selectOpponentType('${type}', 1)">${type.toUpperCase()}</div>`
+            ).join('');
         }
 
         function clearTypeAnalysis() {
@@ -1323,6 +1434,7 @@
         }
 
         // Inicializar
+        renderTypeGrid();
         document.getElementById('typeStats').innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 para ver a análise</p>';
         document.getElementById('matchupAnalysis').innerHTML = '<p class="empty-state">Selecione pelo menos o Tipo 1 do oponente</p>';
         updateTeamDisplay();
